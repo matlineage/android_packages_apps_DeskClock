@@ -610,6 +610,8 @@
     <string name="clock_style">Style</string>
     <!-- Header for a setting referring to showing seconds on the main clock -->
     <string name="display_clock_seconds_pref">Display time with seconds</string>
+    <!-- Setting title for showing seconds on the digital lock screen/home screen widget. -->
+    <string name="display_widget_clock_seconds_pref">Display time with seconds on widget</string>
 
     <!-- Title for preference to change date & time -->
     <string name="open_date_settings">Change date \u0026 time</string>

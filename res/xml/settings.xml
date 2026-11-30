@@ -38,6 +38,12 @@
 
         <SwitchPreferenceCompat
             android:defaultValue="true"
+            android:key="widget_display_clock_seconds"
+            android:title="@string/display_widget_clock_seconds_pref"
+            app:iconSpaceReserved="false"  />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
             android:key="automatic_home_clock"
             android:summary="@string/automatic_home_clock_summary"
             android:title="@string/automatic_home_clock"

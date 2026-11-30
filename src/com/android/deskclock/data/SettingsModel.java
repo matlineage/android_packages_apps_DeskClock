@@ -84,6 +84,14 @@ final class SettingsModel {
         SettingsDAO.setDisplayClockSeconds(mPrefs, shouldDisplaySeconds);
     }
 
+    boolean getDisplayWidgetClockSeconds() {
+        return SettingsDAO.getDisplayWidgetClockSeconds(mPrefs);
+    }
+
+    void setDisplayWidgetClockSeconds(boolean shouldDisplaySeconds) {
+        SettingsDAO.setDisplayWidgetClockSeconds(mPrefs, shouldDisplaySeconds);
+    }
+
     ClockStyle getScreensaverClockStyle() {
         return SettingsDAO.getScreensaverClockStyle(mContext, mPrefs);
     }

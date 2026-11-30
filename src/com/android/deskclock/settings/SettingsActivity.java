@@ -58,6 +58,7 @@ public final class SettingsActivity extends ToolbarBaseActivity {
     public static final String KEY_AUTO_SILENCE = "auto_silence";
     public static final String KEY_CLOCK_STYLE = "clock_style";
     public static final String KEY_CLOCK_DISPLAY_SECONDS = "display_clock_seconds";
+    public static final String KEY_WIDGET_DISPLAY_SECONDS = "widget_display_clock_seconds";
     public static final String KEY_HOME_TZ = "home_time_zone";
     public static final String KEY_AUTO_HOME_CLOCK = "automatic_home_clock";
     public static final String KEY_DATE_TIME = "date_time";
@@ -146,6 +147,10 @@ public final class SettingsActivity extends ToolbarBaseActivity {
                     break;
                 case KEY_CLOCK_DISPLAY_SECONDS:
                     DataModel.getDataModel().setDisplayClockSeconds((boolean) newValue);
+                    break;
+                case KEY_WIDGET_DISPLAY_SECONDS:
+                    DataModel.getDataModel().setDisplayWidgetClockSeconds((boolean) newValue);
+                    com.android.alarmclock.DigitalAppWidgetProvider.updateAllAppWidgets(getActivity());
                     break;
                 case KEY_AUTO_SILENCE:
                     final String delay = (String) newValue;
@@ -261,6 +266,9 @@ public final class SettingsActivity extends ToolbarBaseActivity {
 
             final Preference clockSecondsPref = findPreference(KEY_CLOCK_DISPLAY_SECONDS);
             clockSecondsPref.setOnPreferenceChangeListener(this);
+
+            final Preference widgetClockSecondsPref = findPreference(KEY_WIDGET_DISPLAY_SECONDS);
+            widgetClockSecondsPref.setOnPreferenceChangeListener(this);
 
             final Preference autoHomeClockPref = findPreference(KEY_AUTO_HOME_CLOCK);
             final boolean autoHomeClockEnabled =

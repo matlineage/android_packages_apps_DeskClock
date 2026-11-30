@@ -161,6 +161,20 @@ final class SettingsDAO {
     }
 
     /**
+     * @return {@code true} when the digital widget should display seconds.
+     */
+    static boolean getDisplayWidgetClockSeconds(SharedPreferences prefs) {
+        return prefs.getBoolean(SettingsActivity.KEY_WIDGET_DISPLAY_SECONDS, true);
+    }
+
+    /**
+     * @param displaySeconds whether or not to display seconds on the digital widget
+     */
+    static void setDisplayWidgetClockSeconds(SharedPreferences prefs, boolean displaySeconds) {
+        prefs.edit().putBoolean(SettingsActivity.KEY_WIDGET_DISPLAY_SECONDS, displaySeconds).apply();
+    }
+
+    /**
      * Sets the user's display seconds preference based on the currently selected clock if one has
      * not yet been manually chosen.
      */

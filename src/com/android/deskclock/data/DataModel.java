@@ -995,6 +995,22 @@ public final class DataModel {
     }
 
     /**
+     * @return {@code true} when the digital widget should display seconds.
+     */
+    public boolean getDisplayWidgetClockSeconds() {
+        enforceMainLooper();
+        return mSettingsModel.getDisplayWidgetClockSeconds();
+    }
+
+    /**
+     * @param displaySeconds whether or not to display seconds on the digital widget
+     */
+    public void setDisplayWidgetClockSeconds(boolean displaySeconds) {
+        enforceMainLooper();
+        mSettingsModel.setDisplayWidgetClockSeconds(displaySeconds);
+    }
+
+    /**
      * @return the style of clock to display in the clock screensaver
      */
     public ClockStyle getScreensaverClockStyle() {

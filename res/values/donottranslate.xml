@@ -16,9 +16,11 @@
 
 <resources>
     <!-- String matching the lock screen format for displaying 12-hour times. -->
-    <string name="lock_screen_12_hour_format">h&#xEE01;mm</string>
+    <string name="lock_screen_12_hour_format">h&#xEE01;mm&#xEE01;ss</string>
+    <string name="lock_screen_12_hour_format_no_seconds">h&#xEE01;mm</string>
     <!-- String matching the lock screen format for displaying 24-hour times. -->
-    <string name="lock_screen_24_hour_format">kk&#xEE01;mm</string>
+    <string name="lock_screen_24_hour_format">kk&#xEE01;mm&#xEE01;ss</string>
+    <string name="lock_screen_24_hour_format_no_seconds">kk&#xEE01;mm</string>
     <!-- Format for displaying the day of week with a preceding slash divider. -->
     <string name="abbrev_wday">&#160;/ EEE</string>
     <!-- String matching the lock screen format for displaying the date. -->

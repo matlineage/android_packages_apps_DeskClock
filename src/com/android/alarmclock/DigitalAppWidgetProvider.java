@@ -215,6 +215,17 @@ public class DigitalAppWidgetProvider extends AppWidgetProvider {
         wm.notifyAppWidgetViewDataChanged(widgetId, R.id.world_city_list);
     }
 
+    public static void updateAllAppWidgets(Context context) {
+        final AppWidgetManager wm = AppWidgetManager.getInstance(context);
+        if (wm == null) {
+            return;
+        }
+        final ComponentName provider = new ComponentName(context, DigitalAppWidgetProvider.class);
+        for (int widgetId : wm.getAppWidgetIds(provider)) {
+            relayoutWidget(context, wm, widgetId, wm.getAppWidgetOptions(widgetId));
+        }
+    }
+
     public static void updateAppWidget(Context context, AppWidgetManager wm, int widgetId) {
         relayoutWidget(context, wm, widgetId, wm.getAppWidgetOptions(widgetId));
     }
@@ -244,6 +255,19 @@ public class DigitalAppWidgetProvider extends AppWidgetProvider {
         final CharSequence dateFormat = getDateFormat(context);
         rv.setCharSequence(R.id.date, "setFormat12Hour", dateFormat);
         rv.setCharSequence(R.id.date, "setFormat24Hour", dateFormat);
+
+        final boolean showSeconds =
+                DataModel.getDataModel().getDisplayWidgetClockSeconds();
+        final int clock12Format = showSeconds
+                ? R.string.lock_screen_12_hour_format
+                : R.string.lock_screen_12_hour_format_no_seconds;
+        final int clock24Format = showSeconds
+                ? R.string.lock_screen_24_hour_format
+                : R.string.lock_screen_24_hour_format_no_seconds;
+        rv.setCharSequence(R.id.clock, "setFormat12Hour",
+                context.getString(clock12Format));
+        rv.setCharSequence(R.id.clock, "setFormat24Hour",
+                context.getString(clock24Format));
 
         final String nextAlarmTime = Utils.getNextAlarm(context);
         if (TextUtils.isEmpty(nextAlarmTime)) {
@@ -333,6 +357,16 @@ public class DigitalAppWidgetProvider extends AppWidgetProvider {
         final TextClock date = sizer.findViewById(R.id.date);
         date.setFormat12Hour(dateFormat);
         date.setFormat24Hour(dateFormat);
+
+        final boolean showSeconds =
+                DataModel.getDataModel().getDisplayWidgetClockSeconds();
+        final TextClock clock = sizer.findViewById(R.id.clock);
+        clock.setFormat12Hour(context.getString(showSeconds
+                ? R.string.lock_screen_12_hour_format
+                : R.string.lock_screen_12_hour_format_no_seconds));
+        clock.setFormat24Hour(context.getString(showSeconds
+                ? R.string.lock_screen_24_hour_format
+                : R.string.lock_screen_24_hour_format_no_seconds));
 
         // Configure the next alarm views to display the next alarm time or be gone.
         final TextView nextAlarmIcon = sizer.findViewById(R.id.nextAlarmIcon);
