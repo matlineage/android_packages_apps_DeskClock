@@ -80,6 +80,19 @@ public final class TextSizeHelper {
         // which will avoid re-layout when the view has a fixed layout width.
         if (lengthBefore != lengthAfter) {
             mTextView.requestLayout();
+            return;
+        }
+
+        // Even with the same length, glyph widths can vary (e.g. clock digit changes in a
+        // proportional font), so re-measure when the current text no longer fits.
+        if (mWidthConstraint < MAX_VALUE || mHeightConstraint < MAX_VALUE) {
+            final CharSequence text = mTextView.getText();
+            mMeasurePaint.set(mTextView.getPaint());
+            final float width = Layout.getDesiredWidth(text, mMeasurePaint);
+            final float height = mMeasurePaint.getFontMetricsInt(null);
+            if (width > mWidthConstraint || height > mHeightConstraint) {
+                mTextView.requestLayout();
+            }
         }
     }
 

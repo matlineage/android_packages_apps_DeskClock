@@ -51,9 +51,7 @@ public class AutoSizingTextClock extends TextClock {
     protected void onTextChanged(CharSequence text, int start, int lengthBefore, int lengthAfter) {
         super.onTextChanged(text, start, lengthBefore, lengthAfter);
         if (mTextSizeHelper != null) {
-            if (lengthBefore != lengthAfter) {
-                mSuppressLayout = false;
-            }
+            mSuppressLayout = false;
             mTextSizeHelper.onTextChanged(lengthBefore, lengthAfter);
         } else {
             requestLayout();
