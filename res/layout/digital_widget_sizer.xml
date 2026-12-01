@@ -28,7 +28,7 @@
         android:textAppearance="?appWidgetTextAppearancePrimary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal|top"
+        android:layout_gravity="start"
         android:includeFontPadding="false"
         android:ellipsize="none"
         android:format12Hour="@string/lock_screen_12_hour_format"
@@ -40,7 +40,7 @@
         android:id="@+id/bottom_view"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal|top"
+        android:layout_gravity="start"
         android:layout_marginTop="-10dp">
 
         <TextClock
