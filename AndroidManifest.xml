@@ -169,6 +169,12 @@
             android:directBootAware="true"
             android:exported="false" />
 
+        <provider
+            android:name=".provider.WorldClockProvider"
+            android:authorities="${applicationId}.worldclock"
+            android:directBootAware="true"
+            android:exported="true" />
+
         <receiver
             android:name=".AlarmInitReceiver"
             android:exported="true"

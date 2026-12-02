@@ -238,6 +238,9 @@ final class CityModel {
         final Intent intent = new Intent(DataModel.ACTION_WORLD_CITIES_CHANGED)
                 .setPackage(mContext.getPackageName());
         mContext.sendBroadcast(intent);
+        mContext.getContentResolver().notifyChange(
+                com.android.deskclock.provider.WorldClockProvider.getSelectedCitiesUri(mContext),
+                null);
         com.android.alarmclock.DigitalAppWidgetProvider.updateAllAppWidgets(mContext);
         for (CityListener cityListener : mCityListeners) {
             cityListener.citiesChanged();
@@ -255,6 +258,7 @@ final class CityModel {
             mAllCities = null;
             mSelectedCities = null;
             mUnselectedCities = null;
+            fireCitiesChanged();
         }
     }
 
