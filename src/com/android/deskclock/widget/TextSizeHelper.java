@@ -84,13 +84,15 @@ public final class TextSizeHelper {
         }
 
         // Even with the same length, glyph widths can vary (e.g. clock digit changes in a
-        // proportional font), so re-measure when the current text no longer fits.
+        // proportional font), so re-measure when the current text no longer fits or when
+        // there is room to grow back toward the maximum size.
         if (mWidthConstraint < MAX_VALUE || mHeightConstraint < MAX_VALUE) {
             final CharSequence text = mTextView.getText();
             mMeasurePaint.set(mTextView.getPaint());
-            final float width = Layout.getDesiredWidth(text, mMeasurePaint);
+            final float width = measureTextWidth(text, mMeasurePaint);
             final float height = mMeasurePaint.getFontMetricsInt(null);
-            if (width > mWidthConstraint || height > mHeightConstraint) {
+            if (width > mWidthConstraint || height > mHeightConstraint
+                    || mTextView.getTextSize() < mMaxTextSize) {
                 mTextView.requestLayout();
             }
         }
@@ -98,6 +100,14 @@ public final class TextSizeHelper {
 
     public boolean shouldIgnoreRequestLayout() {
         return mIgnoreRequestLayout;
+    }
+
+    private float measureTextWidth(CharSequence text, TextPaint paint) {
+        if (text.length() == 0) {
+            return 0f;
+        }
+        // Ceil and add 1px to avoid rounding/measurement differences that can clip the last glyph.
+        return (float) Math.ceil(Layout.getDesiredWidth(text, paint)) + 1f;
     }
 
     private void adjustTextSize() {
@@ -112,7 +122,7 @@ public final class TextSizeHelper {
                 final float midTextSize = Math.round((maxTextSize + minTextSize) / 2f);
                 mMeasurePaint.setTextSize(midTextSize);
 
-                final float width = Layout.getDesiredWidth(text, mMeasurePaint);
+                final float width = measureTextWidth(text, mMeasurePaint);
                 final float height = mMeasurePaint.getFontMetricsInt(null);
                 if (width > mWidthConstraint || height > mHeightConstraint) {
                     maxTextSize = midTextSize - 1f;
