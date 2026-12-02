@@ -235,7 +235,10 @@ final class CityModel {
     }
 
     private void fireCitiesChanged() {
-        mContext.sendBroadcast(new Intent(DataModel.ACTION_WORLD_CITIES_CHANGED));
+        final Intent intent = new Intent(DataModel.ACTION_WORLD_CITIES_CHANGED)
+                .setPackage(mContext.getPackageName());
+        mContext.sendBroadcast(intent);
+        com.android.alarmclock.DigitalAppWidgetProvider.updateAllAppWidgets(mContext);
         for (CityListener cityListener : mCityListeners) {
             cityListener.citiesChanged();
         }

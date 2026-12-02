@@ -150,7 +150,7 @@ public final class SettingsActivity extends ToolbarBaseActivity {
                     break;
                 case KEY_WIDGET_DISPLAY_SECONDS:
                     DataModel.getDataModel().setDisplayWidgetClockSeconds((boolean) newValue);
-                    com.android.alarmclock.DigitalAppWidgetProvider.updateAllAppWidgets(getActivity());
+                    com.android.alarmclock.DigitalAppWidgetProvider.updateClockSeconds(getActivity());
                     break;
                 case KEY_AUTO_SILENCE:
                     final String delay = (String) newValue;

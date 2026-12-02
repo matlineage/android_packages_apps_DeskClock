@@ -208,11 +208,30 @@ public class DigitalAppWidgetProvider extends AppWidgetProvider {
      */
     private static void relayoutWidget(Context context, AppWidgetManager wm, int widgetId,
             Bundle options) {
-        final RemoteViews portrait = relayoutWidget(context, wm, widgetId, options, true);
-        final RemoteViews landscape = relayoutWidget(context, wm, widgetId, options, false);
+        relayoutWidget(context, wm, widgetId, options, true);
+    }
+
+    private static void relayoutWidget(Context context, AppWidgetManager wm, int widgetId,
+            Bundle options, boolean notifyCityList) {
+        final RemoteViews portrait = buildOrientationViews(context, wm, widgetId, options, true);
+        final RemoteViews landscape = buildOrientationViews(context, wm, widgetId, options, false);
         final RemoteViews widget = new RemoteViews(landscape, portrait);
         wm.updateAppWidget(widgetId, widget);
-        wm.notifyAppWidgetViewDataChanged(widgetId, R.id.world_city_list);
+        if (notifyCityList) {
+            wm.notifyAppWidgetViewDataChanged(widgetId, R.id.world_city_list);
+        }
+    }
+
+    public static void updateClockSeconds(Context context) {
+        final AppWidgetManager wm = AppWidgetManager.getInstance(context);
+        if (wm == null) {
+            return;
+        }
+        LOGGER.i("updateClockSeconds");
+        final ComponentName provider = new ComponentName(context, DigitalAppWidgetProvider.class);
+        for (int widgetId : wm.getAppWidgetIds(provider)) {
+            relayoutWidget(context, wm, widgetId, wm.getAppWidgetOptions(widgetId), false);
+        }
     }
 
     public static void updateAllAppWidgets(Context context) {
@@ -233,7 +252,7 @@ public class DigitalAppWidgetProvider extends AppWidgetProvider {
     /**
      * Compute optimal font and icon sizes offscreen for the given orientation.
      */
-    private static RemoteViews relayoutWidget(Context context, AppWidgetManager wm, int widgetId,
+    private static RemoteViews buildOrientationViews(Context context, AppWidgetManager wm, int widgetId,
             Bundle options, boolean portrait) {
         // Create a remote view for the digital clock.
         final String packageName = context.getPackageName();
@@ -241,42 +260,47 @@ public class DigitalAppWidgetProvider extends AppWidgetProvider {
         final RemoteViews rv = new RemoteViews(packageName, layoutIds[0]);
         rv.setLightBackgroundLayoutId(layoutIds[1]);
 
-        rv.removeAllViews(R.id.themed_root);
-        rv.addView(R.id.themed_root, new RemoteViews(packageName, R.layout.digital_widget));
+        final boolean showSeconds =
+                DataModel.getDataModel().getDisplayWidgetClockSeconds();
+        LOGGER.i("relayoutWidget widgetId=" + widgetId + " showSeconds=" + showSeconds
+                + " portrait=" + portrait);
+
+        final RemoteViews inner = new RemoteViews(packageName, R.layout.digital_widget);
 
         // Tapping on the widget opens the app (if not on the lock screen).
         if (Utils.isWidgetClickable(wm, widgetId)) {
             final Intent openApp = new Intent(context, DeskClock.class);
             final PendingIntent pi = PendingIntent.getActivity(context, 0, openApp, FLAG_IMMUTABLE);
-            rv.setOnClickPendingIntent(android.R.id.background, pi);
+            inner.setOnClickPendingIntent(android.R.id.background, pi);
         }
 
         // Configure child views of the remote view.
         final CharSequence dateFormat = getDateFormat(context);
-        rv.setCharSequence(R.id.date, "setFormat12Hour", dateFormat);
-        rv.setCharSequence(R.id.date, "setFormat24Hour", dateFormat);
+        inner.setCharSequence(R.id.date, "setFormat12Hour", dateFormat);
+        inner.setCharSequence(R.id.date, "setFormat24Hour", dateFormat);
 
-        final boolean showSeconds =
-                DataModel.getDataModel().getDisplayWidgetClockSeconds();
         final int clock12Format = showSeconds
                 ? R.string.lock_screen_12_hour_format
                 : R.string.lock_screen_12_hour_format_no_seconds;
         final int clock24Format = showSeconds
                 ? R.string.lock_screen_24_hour_format
                 : R.string.lock_screen_24_hour_format_no_seconds;
-        rv.setCharSequence(R.id.clock, "setFormat12Hour",
+        inner.setCharSequence(R.id.clock, "setFormat12Hour",
                 context.getString(clock12Format));
-        rv.setCharSequence(R.id.clock, "setFormat24Hour",
+        inner.setCharSequence(R.id.clock, "setFormat24Hour",
                 context.getString(clock24Format));
+        final String tz = java.util.TimeZone.getDefault().getID();
+        inner.setString(R.id.clock, "setTimeZone", "UTC");
+        inner.setString(R.id.clock, "setTimeZone", tz);
 
         final String nextAlarmTime = Utils.getNextAlarm(context);
         if (TextUtils.isEmpty(nextAlarmTime)) {
-            rv.setViewVisibility(R.id.nextAlarm, GONE);
-            rv.setViewVisibility(R.id.nextAlarmIcon, GONE);
+            inner.setViewVisibility(R.id.nextAlarm, GONE);
+            inner.setViewVisibility(R.id.nextAlarmIcon, GONE);
         } else  {
-            rv.setTextViewText(R.id.nextAlarm, nextAlarmTime);
-            rv.setViewVisibility(R.id.nextAlarm, VISIBLE);
-            rv.setViewVisibility(R.id.nextAlarmIcon, VISIBLE);
+            inner.setTextViewText(R.id.nextAlarm, nextAlarmTime);
+            inner.setViewVisibility(R.id.nextAlarm, VISIBLE);
+            inner.setViewVisibility(R.id.nextAlarmIcon, VISIBLE);
         }
 
         if (options == null) {
@@ -305,28 +329,30 @@ public class DigitalAppWidgetProvider extends AppWidgetProvider {
         }
 
         // Apply the computed sizes to the remote views.
-        rv.setInt(R.id.nextAlarmIcon, "setMaxHeight", sizes.mFontSizePx);
-        rv.setViewPadding(R.id.nextAlarmIcon, sizes.mIconPaddingPx, 0, sizes.mIconPaddingPx, 0);
-        rv.setTextViewTextSize(R.id.date, COMPLEX_UNIT_PX, sizes.mFontSizePx);
-        rv.setTextViewTextSize(R.id.nextAlarm, COMPLEX_UNIT_PX, sizes.mFontSizePx);
-        rv.setTextViewTextSize(R.id.clock, COMPLEX_UNIT_PX, sizes.mClockFontSizePx);
+        inner.setInt(R.id.nextAlarmIcon, "setMaxHeight", sizes.mFontSizePx);
+        inner.setViewPadding(R.id.nextAlarmIcon, sizes.mIconPaddingPx, 0, sizes.mIconPaddingPx, 0);
+        inner.setTextViewTextSize(R.id.date, COMPLEX_UNIT_PX, sizes.mFontSizePx);
+        inner.setTextViewTextSize(R.id.nextAlarm, COMPLEX_UNIT_PX, sizes.mFontSizePx);
+        inner.setTextViewTextSize(R.id.clock, COMPLEX_UNIT_PX, sizes.mClockFontSizePx);
         // Shift the bottom view up by half of the non-removable TextView padding
-        rv.setViewLayoutMargin(R.id.bottom_view, RemoteViews.MARGIN_TOP,
+        inner.setViewLayoutMargin(R.id.bottom_view, RemoteViews.MARGIN_TOP,
                 sizes.mBottomViewMarginTopPx, COMPLEX_UNIT_PX);
-        rv.setViewPadding(R.id.bottom_view, 0, 0, 0, sizes.mBottomViewPaddingBottomPx);
+        inner.setViewPadding(R.id.bottom_view, 0, 0, 0, sizes.mBottomViewPaddingBottomPx);
 
         final int smallestWorldCityListSizePx =
                 resources.getDimensionPixelSize(R.dimen.widget_min_world_city_list_size);
-        if (sizes.getListHeight() <= smallestWorldCityListSizePx) {
-            // Insufficient space; hide the world city list.
-            rv.setViewVisibility(R.id.world_city_list, GONE);
-        } else {
+        final boolean showCityList = sizes.getListHeight() > smallestWorldCityListSizePx;
+        inner.setViewVisibility(R.id.world_city_list, showCityList ? VISIBLE : GONE);
+
+        rv.removeAllViews(R.id.themed_root);
+        rv.addView(R.id.themed_root, inner);
+
+        if (showCityList) {
             // Set an adapter on the world city list. That adapter connects to a Service via intent.
             final Intent intent = new Intent(context, DigitalAppWidgetCityService.class);
             intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
             intent.setData(Uri.parse(intent.toUri(Intent.URI_INTENT_SCHEME)));
             rv.setRemoteAdapter(R.id.world_city_list, intent);
-            rv.setViewVisibility(R.id.world_city_list, VISIBLE);
 
             // Tapping on the widget opens the city selection activity (if not on the lock screen).
             if (Utils.isWidgetClickable(wm, widgetId)) {
